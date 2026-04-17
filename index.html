@@ -385,10 +385,11 @@ const SECTIONS = [
       },
       {
         text: 'この児定めて驚かさむずらむと待ちゐたるに',
-        hint: '動３・助動４・助２・名１・副１',
+        hint: '動３・助動４・助３・名２・副１',
         answer: [
-          { word: 'この',     pos: '他' },
-          { word: '児',       pos: '名' },
+          { word: 'こ',        pos: '名' },
+          { word: 'の',        pos: '助' },
+          { word: '児',        pos: '名' },
           { word: '定めて',   pos: '副' },
           { word: '驚かさ',   pos: '動' },
           { word: 'む',       pos: '助動' },
@@ -439,10 +440,11 @@ const SECTIONS = [
     questions: [
       {
         text: '人として恩を知らざらんは、げに畜類にもなほ劣れり',
-        hint: '動２・助５・助動３・名３・副２',
+        hint: '動２・助５・助動４・名３・副２',
         answer: [
           { word: '人',       pos: '名' },
-          { word: 'として',   pos: '助' },
+          { word: 'と',       pos: '助動' },
+          { word: 'して',     pos: '助' },
           { word: '恩',       pos: '名' },
           { word: 'を',       pos: '助' },
           { word: '知ら',     pos: '動' },
@@ -478,14 +480,15 @@ const SECTIONS = [
       },
       {
         text: '毎度ただ得失なくこの一矢に定むべしと思へ',
-        hint: '動２・形１・助２・助動１・名３・副１',
+        hint: '動２・形１・助３・助動１・名４・副１',
         answer: [
           { word: '毎度',     pos: '名' },
           { word: 'ただ',     pos: '副' },
           { word: '得失',     pos: '名' },
           { word: 'なく',     pos: '形' },
-          { word: 'この',     pos: '他' },
-          { word: '一矢',     pos: '名' },
+          { word: 'こ',        pos: '名' },
+          { word: 'の',        pos: '助' },
+          { word: '一矢',      pos: '名' },
           { word: 'に',       pos: '助' },
           { word: '定む',     pos: '動' },
           { word: 'べし',     pos: '助動' },
@@ -494,16 +497,15 @@ const SECTIONS = [
         ]
       },
       {
-        text: 'かばかりになりては飛び降りるとも降りなん',
-        hint: '動３・助５・助動２・名１',
+        text: 'かばかりになりては飛び降るとも降りなん',
+        hint: '動３・助５・助動１・名１',
         answer: [
           { word: 'かばかり', pos: '名' },
           { word: 'に',       pos: '助' },
           { word: 'なり',     pos: '動' },
           { word: 'て',       pos: '助' },
           { word: 'は',       pos: '助' },
-          { word: '飛び降り', pos: '動' },
-          { word: 'る',       pos: '助動' },
+          { word: '飛び降る', pos: '動' },
           { word: 'とも',     pos: '助' },
           { word: '降り',     pos: '動' },
           { word: 'な',       pos: '助動' },
@@ -512,7 +514,7 @@ const SECTIONS = [
       },
       {
         text: '花は盛りに月はくまなきをのみ見るものかは',
-        hint: '動１・形１・形動１・助６・名３',
+        hint: '動１・形１・助６・名４',
         answer: [
           { word: '花',       pos: '名' },
           { word: 'は',       pos: '助' },
@@ -524,8 +526,8 @@ const SECTIONS = [
           { word: 'を',       pos: '助' },
           { word: 'のみ',     pos: '助' },
           { word: '見る',     pos: '動' },
-          { word: 'もの',     pos: '形動' },
-          { word: 'か',       pos: '助' },
+          { word: 'もの',     pos: '名' },
+          { word: 'かは',     pos: '助' },
           // ※「かは」で助詞とする解釈もあり
         ]
       },
@@ -650,8 +652,9 @@ const SECTIONS = [
         text: 'その沢にかきつばたいとおもしろく咲きたり',
         hint: null, // ヒント無し
         answer: [
-          { word: 'その',     pos: '他' },
-          { word: '沢',       pos: '名' },
+          { word: 'そ',        pos: '名' },
+          { word: 'の',        pos: '助' },
+          { word: '沢',        pos: '名' },
           { word: 'に',       pos: '助' },
           { word: 'かきつばた', pos: '名' },
           { word: 'いと',     pos: '副' },
@@ -665,9 +668,8 @@ const SECTIONS = [
         hint: null, // ヒント無し・難問
         answer: [
           { word: 'みみ',     pos: '名' },
-          { word: 'は',       pos: '助' },
-          { word: 'な',       pos: '助動' },
-          { word: 'かけうげ', pos: '形動' },
+          { word: 'はな',     pos: '名' },
+          { word: 'かけうげ', pos: '動' },
           { word: 'ながら',   pos: '助' },
           { word: 'ぬけ',     pos: '動' },
           { word: 'に',       pos: '助動' },
@@ -711,7 +713,7 @@ const SECTIONS = [
       },
       {
         text: '京に思ふ人なきにしもあらず',
-        hint: '動２・形１・助動３・助２・名２',
+        hint: '動２・形１・助動２・助３・名２',
         answer: [
           { word: '京',       pos: '名' },
           { word: 'に',       pos: '助' },
@@ -719,7 +721,7 @@ const SECTIONS = [
           { word: '人',       pos: '名' },
           { word: 'なき',     pos: '形' },
           { word: 'に',       pos: '助動' },
-          { word: 'し',       pos: '助動' },
+          { word: 'し',       pos: '助' },
           { word: 'も',       pos: '助' },
           { word: 'あら',     pos: '動' },
           { word: 'ず',       pos: '助動' },
@@ -731,7 +733,8 @@ const SECTIONS = [
         answer: [
           { word: '白玉',     pos: '名' },
           { word: 'か',       pos: '助' },
-          { word: '何ぞ',     pos: '名' },
+          { word: '何',        pos: '名' },
+          { word: 'ぞ',        pos: '助' },
           { word: 'と',       pos: '助' },
           { word: '人',       pos: '名' },
           { word: 'の',       pos: '助' },
@@ -745,8 +748,7 @@ const SECTIONS = [
           { word: '消え',     pos: '動' },
           { word: 'な',       pos: '助動' },
           { word: 'まし',     pos: '助動' },
-          { word: 'もの',     pos: '名' },
-          { word: 'を',       pos: '助' },
+          { word: 'ものを',    pos: '助' },
         ]
       },
       {
@@ -758,8 +760,8 @@ const SECTIONS = [
           { word: 'さわぎ',   pos: '名' },
           { word: 'に',       pos: '助' },
           { word: 'え',       pos: '副' },
-          { word: 'き',       pos: '動' },
-          { word: 'かざり',   pos: '動' },
+          { word: 'きか',     pos: '動' },
+          { word: 'ざり',     pos: '助動' },
           { word: 'けり',     pos: '助動' },
         ]
       },
@@ -1096,9 +1098,9 @@ function showResultPanel(ans) {
     tr.className = allMatch ? 'correct-row' : 'wrong-row';
     tr.innerHTML = `
       <td>${a.word}</td>
-      <td>${a.pos}（${POS_LABELS[a.pos]}）</td>
+      <td>${POS_LABELS[a.pos]}</td>
       <td>${uw.text || '―'}</td>
-      <td>${uw.pos ? uw.pos + '（' + POS_LABELS[uw.pos] + '）' : '―'}</td>
+      <td>${uw.pos ? POS_LABELS[uw.pos] : '―'}</td>
       <td class="${allMatch ? 'badge-correct' : 'badge-wrong'}">${allMatch ? '○' : '✕'}</td>
     `;
     table.appendChild(tr);
