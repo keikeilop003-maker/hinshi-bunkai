@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>古文 品詞分解チャレンジ</title>
+  <style>
+    /* ===== リセット・ベース ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', '游明朝', Georgia, serif;
+      background: #fdf6e3;
+      color: #3b2f1e;
+      min-height: 100vh;
+    }
+
+    /* ===== ヘッダー ===== */
+    header {
+      background: #5c3317;
+      color: #fdf6e3;
+      text-align: center;
+      padding: 18px 20px 14px;
+    }
+    header h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.12em;
+    }
+    header p {
+      font-size: 0.82rem;
+      margin-top: 4px;
+      opacity: 0.8;
+      font-family: sans-serif;
+    }
+
+    /* ===== メインレイアウト ===== */
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    /* ===== セクション選択 ===== */
+    #section-select {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .sec-btn {
+      background: #fff8ee;
+      border: 2px solid #c8a46a;
+      color: #5c3317;
+      font-size: 1rem;
+      padding: 8px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sec-btn:hover { background: #f0ddb0; }
+    .sec-btn.active {
+      background: #5c3317;
+      color: #fdf6e3;
+      border-color: #5c3317;
+    }
+
+    /* ===== 問題ナビ ===== */
+    #question-nav {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .q-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 2px solid #c8a46a;
+      background: #fff8ee;
+      color: #5c3317;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .q-btn:hover { background: #f0ddb0; }
+    .q-btn.active { background: #5c3317; color: #fdf6e3; border-color: #5c3317; }
+    .q-btn.done { background: #7ab87a; color: #fff; border-color: #5a9a5a; }
+    .q-btn.done.active { background: #4a8a4a; }
+
+    /* ===== 問題カード ===== */
+    #question-card {
+      background: #fff;
+      border: 1px solid #ddc890;
+      border-radius: 12px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 2px 12px rgba(92,51,23,0.08);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .q-number {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #7a4a1a;
+    }
+    .hint-badge {
+      font-size: 0.78rem;
+      font-family: sans-serif;
+      background: #f0ddb0;
+      color: #5c3317;
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+
+    /* ===== テキスト表示エリア ===== */
+    #text-area {
+      font-size: 1.5rem;
+      letter-spacing: 0.06em;
+      line-height: 2.2;
+      margin: 16px 0 12px;
+      padding: 12px 8px;
+      border-radius: 8px;
+      background: #fdf6e3;
+      border: 1px solid #e8d4a0;
+      min-height: 60px;
+      user-select: none;
+    }
+    .char-span {
+      display: inline-block;
+      cursor: pointer;
+      padding: 1px 2px;
+      border-radius: 3px;
+      transition: background 0.1s;
+    }
+    .char-span:hover { background: #ffd080; }
+    .char-span.selecting-start { background: #ff9040; color: #fff; border-radius: 3px 0 0 3px; }
+    .char-span.in-selection { background: #ffcf80; }
+    .char-span.in-word { background: transparent; cursor: default; }
+    /* 単語の境界線 */
+    .word-end-marker {
+      display: inline-block;
+      width: 0;
+      height: 1.4em;
+      vertical-align: middle;
+      border-left: 2px solid #b07030;
+      margin: 0 1px;
+    }
+
+    /* ===== 操作ガイド ===== */
+    .step-guide {
+      font-size: 0.82rem;
+      font-family: sans-serif;
+      color: #7a5a30;
+      margin-bottom: 12px;
+      min-height: 1.4em;
+    }
+    .step-guide span { font-weight: bold; color: #5c3317; }
+
+    /* ===== 分割済み単語リスト ===== */
+    #word-list {
+      margin: 16px 0 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .word-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #fdf6e3;
+      border: 1px solid #e8d4a0;
+    }
+    .word-text {
+      font-size: 1.1rem;
+      min-width: 60px;
+    }
+    .pos-select {
+      font-family: sans-serif;
+      font-size: 0.9rem;
+      border: 1px solid #c8a46a;
+      border-radius: 6px;
+      padding: 3px 6px;
+      background: #fff;
+      color: #3b2f1e;
+      cursor: pointer;
+    }
+    .pos-select:focus { outline: 2px solid #c8a46a; }
+    .word-item .del-btn {
+      margin-left: auto;
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      color: #999;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 2px 7px;
+      font-family: sans-serif;
+      flex-shrink: 0;
+    }
+    .word-item .del-btn:hover { background: #fee; border-color: #f99; color: #c00; }
+
+    /* 正誤フィードバック */
+    .word-item.correct { border-color: #6aaa6a; background: #efffef; }
+    .word-item.wrong   { border-color: #e07070; background: #fff0f0; }
+
+    /* ===== ボタン群 ===== */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: #5c3317;
+      color: #fdf6e3;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 24px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: #7a4a1a; }
+    .btn-secondary {
+      background: #fff8ee;
+      color: #5c3317;
+      border: 2px solid #c8a46a;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: #f0ddb0; }
+
+    /* ===== 結果パネル ===== */
+    #result-panel {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid #ddc890;
+      background: #fdf6e3;
+      font-family: sans-serif;
+    }
+    #result-panel h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      font-family: inherit;
+      color: #5c3317;
+    }
+    .answer-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .answer-table th {
+      background: #f0ddb0;
+      padding: 5px 10px;
+      text-align: left;
+      border: 1px solid #ddc890;
+    }
+    .answer-table td {
+      padding: 5px 10px;
+      border: 1px solid #ddc890;
+    }
+    .answer-table tr.correct-row td { background: #efffef; }
+    .answer-table tr.wrong-row   td { background: #fff0f0; }
+    .badge-correct { color: #3a8a3a; font-weight: bold; }
+    .badge-wrong   { color: #c03030; font-weight: bold; }
+
+/* ===== レスポンシブ ===== */
+    @media (max-width: 500px) {
+      #text-area { font-size: 1.2rem; }
+      .word-text { font-size: 0.95rem; min-width: 60px; }
+      #word-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>古文　品詞分解チャレンジ</h1>
+  <p>例文を単語に分け、品詞を見分けよう</p>
+</header>
+
+<main>
+  <!-- セクション選択 -->
+  <div id="section-select">
+    <button class="sec-btn active" data-sec="0">その１</button>
+    <button class="sec-btn" data-sec="1">その２</button>
+    <button class="sec-btn" data-sec="2">その３</button>
+    <button class="sec-btn" data-sec="3">その４</button>
+    <button class="sec-btn" data-sec="4">その５</button>
+  </div>
+
+  <!-- 問題番号選択 -->
+  <div id="question-nav">
+    <button class="q-btn active" data-q="0">①</button>
+    <button class="q-btn" data-q="1">②</button>
+    <button class="q-btn" data-q="2">③</button>
+    <button class="q-btn" data-q="3">④</button>
+    <button class="q-btn" data-q="4">⑤</button>
+  </div>
+
+  <!-- 問題カード -->
+  <div id="question-card">
+    <div class="q-header">
+      <span class="q-number" id="q-label">その１ ①</span>
+      <span class="hint-badge" id="q-hint"></span>
+    </div>
+
+    <div class="step-guide" id="step-guide">
+      <span>STEP 1</span>　単語の最初の文字をクリックしてください
+    </div>
+
+    <div id="text-area"></div>
+
+    <div id="word-list"></div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="check-btn">答え合わせ</button>
+      <button class="btn-secondary" id="reset-btn">リセット</button>
+      <button class="btn-secondary" id="show-answer-btn">答えを見る</button>
+    </div>
+
+    <div id="result-panel"></div>
+  </div>
+</main>
+
+<script>
+// =====================================================
+//  問題データ
+// =====================================================
+const SECTIONS = [
+  // その１
+  {
+    name: 'その１',
+    questions: [
+      {
+        text: '限りなくかなしと思ひて河内へも行かずなりにけり',
+        hint: '動３・形２・助４・助動３・名２',
+        answer: [
+          { word: '限り',     pos: '名' },
+          { word: 'なく',     pos: '形' },
+          { word: 'かなし',   pos: '形' },
+          { word: 'と',       pos: '助' },
+          { word: '思ひ',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: '河内',     pos: '名' },
+          { word: 'へ',       pos: '助' },
+          { word: 'も',       pos: '助' },
+          { word: '行か',     pos: '動' },
+          { word: 'ず',       pos: '助動' },
+          { word: 'なり',     pos: '動' },
+          { word: 'に',       pos: '助動' },
+          { word: 'けり',     pos: '助動' },
+        ]
+      },
+      {
+        text: '年ごろ不動尊の火炎を悪しく書きけるなり',
+        hint: '動１・形１・助２・助動２・名３',
+        answer: [
+          { word: '年ごろ',   pos: '名' },
+          { word: '不動尊',   pos: '名' },
+          { word: 'の',       pos: '助' },
+          { word: '火炎',     pos: '名' },
+          { word: 'を',       pos: '助' },
+          { word: '悪しく',   pos: '形' },
+          { word: '書き',     pos: '動' },
+          { word: 'ける',     pos: '助動' },
+          { word: 'なり',     pos: '助動' },
+        ]
+      },
+      {
+        text: 'この児定めて驚かさむずらむと待ちゐたるに',
+        hint: '動３・助動４・助２・名１・副１',
+        answer: [
+          { word: 'この',     pos: '他' },
+          { word: '児',       pos: '名' },
+          { word: '定めて',   pos: '副' },
+          { word: '驚かさ',   pos: '動' },
+          { word: 'む',       pos: '助動' },
+          { word: 'ず',       pos: '助動' },
+          { word: 'らむ',     pos: '助動' },
+          { word: 'と',       pos: '助' },
+          { word: '待ち',     pos: '動' },
+          { word: 'ゐ',       pos: '動' },
+          { word: 'たる',     pos: '助動' },
+          { word: 'に',       pos: '助' },
+          // ※ヒント上の品詞数はテキスト解釈により多少変わり得る
+        ]
+      },
+      {
+        text: '盗人笑ひて棄てて去にけり',
+        hint: '動３・助２・助動１・名１',
+        answer: [
+          { word: '盗人',     pos: '名' },
+          { word: '笑ひ',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: '棄て',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: '去に',     pos: '動' },
+          { word: 'けり',     pos: '助動' },
+        ]
+      },
+      {
+        text: '抜かんとするにおほかた抜かれず',
+        hint: '動３・助２・助動３・副１',
+        answer: [
+          { word: '抜か',     pos: '動' },
+          { word: 'ん',       pos: '助動' },
+          { word: 'と',       pos: '助' },
+          { word: 'する',     pos: '動' },
+          { word: 'に',       pos: '助' },
+          { word: 'おほかた', pos: '副' },
+          { word: '抜か',     pos: '動' },
+          { word: 'れ',       pos: '助動' },
+          { word: 'ず',       pos: '助動' },
+        ]
+      },
+    ]
+  },
+
+  // その２
+  {
+    name: 'その２',
+    questions: [
+      {
+        text: '人として恩を知らざらんは、げに畜類にもなほ劣れり',
+        hint: '動２・助５・助動３・名３・副２',
+        answer: [
+          { word: '人',       pos: '名' },
+          { word: 'として',   pos: '助' },
+          { word: '恩',       pos: '名' },
+          { word: 'を',       pos: '助' },
+          { word: '知ら',     pos: '動' },
+          { word: 'ざら',     pos: '助動' },
+          { word: 'ん',       pos: '助動' },
+          { word: 'は',       pos: '助' },
+          { word: 'げに',     pos: '副' },
+          { word: '畜類',     pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: 'も',       pos: '助' },
+          { word: 'なほ',     pos: '副' },
+          { word: '劣れ',     pos: '動' },
+          { word: 'り',       pos: '助動' },
+        ]
+      },
+      {
+        text: '奥山に猫またといふものありて人を食らふなる',
+        hint: '動３・助４・助動１・名４',
+        answer: [
+          { word: '奥山',     pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: '猫また',   pos: '名' },
+          { word: 'と',       pos: '助' },
+          { word: 'いふ',     pos: '動' },
+          { word: 'もの',     pos: '名' },
+          { word: 'あり',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: '人',       pos: '名' },
+          { word: 'を',       pos: '助' },
+          { word: '食らふ',   pos: '動' },
+          { word: 'なる',     pos: '助動' },
+        ]
+      },
+      {
+        text: '毎度ただ得失なくこの一矢に定むべしと思へ',
+        hint: '動２・形１・助２・助動１・名３・副１',
+        answer: [
+          { word: '毎度',     pos: '名' },
+          { word: 'ただ',     pos: '副' },
+          { word: '得失',     pos: '名' },
+          { word: 'なく',     pos: '形' },
+          { word: 'この',     pos: '他' },
+          { word: '一矢',     pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: '定む',     pos: '動' },
+          { word: 'べし',     pos: '助動' },
+          { word: 'と',       pos: '助' },
+          { word: '思へ',     pos: '動' },
+        ]
+      },
+      {
+        text: 'かばかりになりては飛び降りるとも降りなん',
+        hint: '動３・助５・助動２・名１',
+        answer: [
+          { word: 'かばかり', pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: 'なり',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: 'は',       pos: '助' },
+          { word: '飛び降り', pos: '動' },
+          { word: 'る',       pos: '助動' },
+          { word: 'とも',     pos: '助' },
+          { word: '降り',     pos: '動' },
+          { word: 'な',       pos: '助動' },
+          { word: 'ん',       pos: '助' },
+        ]
+      },
+      {
+        text: '花は盛りに月はくまなきをのみ見るものかは',
+        hint: '動１・形１・形動１・助６・名３',
+        answer: [
+          { word: '花',       pos: '名' },
+          { word: 'は',       pos: '助' },
+          { word: '盛り',     pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: '月',       pos: '名' },
+          { word: 'は',       pos: '助' },
+          { word: 'くまなき', pos: '形' },
+          { word: 'を',       pos: '助' },
+          { word: 'のみ',     pos: '助' },
+          { word: '見る',     pos: '動' },
+          { word: 'もの',     pos: '形動' },
+          { word: 'か',       pos: '助' },
+          // ※「かは」で助詞とする解釈もあり
+        ]
+      },
+    ]
+  },
+
+  // その３
+  {
+    name: 'その３',
+    questions: [
+      {
+        text: '衣着ぬ妻子なども',
+        hint: '動１・助２・助動１・名２',
+        answer: [
+          { word: '衣',       pos: '名' },
+          { word: '着',       pos: '動' },
+          { word: 'ぬ',       pos: '助動' },
+          { word: '妻子',     pos: '名' },
+          { word: 'など',     pos: '助' },
+          { word: 'も',       pos: '助' },
+        ]
+      },
+      {
+        text: '響きて堪えがたかりければ',
+        hint: '動１・形１・助２・助動１',
+        answer: [
+          { word: '響き',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: '堪えがたかり', pos: '形' },
+          { word: 'けれ',     pos: '助動' },
+          { word: 'ば',       pos: '助' },
+        ]
+      },
+      {
+        text: 'ひとりありかん身は心すべきことにこそと思ひける',
+        hint: '動３・助４・助動３・名２・副１',
+        answer: [
+          { word: 'ひとり',   pos: '副' },
+          { word: 'ありか',   pos: '動' },
+          { word: 'ん',       pos: '助動' },
+          { word: '身',       pos: '名' },
+          { word: 'は',       pos: '助' },
+          { word: '心す',     pos: '動' },
+          { word: 'べき',     pos: '助動' },
+          { word: 'こと',     pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: 'こそ',     pos: '助' },
+          { word: 'と',       pos: '助' },
+          { word: '思ひ',     pos: '動' },
+          { word: 'ける',     pos: '助動' },
+        ]
+      },
+      {
+        text: '白き灰がちになりてわろし',
+        hint: '動１・形２・助２・名１',
+        answer: [
+          { word: '白き',     pos: '形' },
+          { word: '灰がち',   pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: 'なり',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: 'わろし',   pos: '形' },
+        ]
+      },
+      {
+        text: 'ほとめきありきたるこそをかしけれ',
+        hint: '動１・形１・形動１・助１',
+        answer: [
+          { word: 'ほとめきありき', pos: '動' },
+          { word: 'たる',     pos: '形動' },
+          { word: 'こそ',     pos: '助' },
+          { word: 'をかしけれ', pos: '形' },
+        ]
+      },
+    ]
+  },
+
+  // その４
+  {
+    name: 'その４',
+    questions: [
+      {
+        text: 'もと光る竹なむ一筋ありける',
+        hint: '動２・助動１・助１・名３',
+        answer: [
+          { word: 'もと',     pos: '名' },
+          { word: '光る',     pos: '動' },
+          { word: '竹',       pos: '名' },
+          { word: 'なむ',     pos: '助' },
+          { word: '一筋',     pos: '名' },
+          { word: 'あり',     pos: '動' },
+          { word: 'ける',     pos: '助動' },
+        ]
+      },
+      {
+        text: '今秋風吹かむ折ぞ来むとする',
+        hint: '動３・助動２・助２・副１・名２',
+        answer: [
+          { word: '今',       pos: '副' },
+          { word: '秋風',     pos: '名' },
+          { word: '吹か',     pos: '動' },
+          { word: 'む',       pos: '助動' },
+          { word: '折',       pos: '名' },
+          { word: 'ぞ',       pos: '助' },
+          { word: '来',       pos: '動' },
+          { word: 'む',       pos: '助動' },
+          { word: 'と',       pos: '助' },
+          { word: 'する',     pos: '動' },
+        ]
+      },
+      {
+        text: '夏虫いとをかしうらうたげなり',
+        hint: '形１・形動１・名１・副１',
+        answer: [
+          { word: '夏虫',     pos: '名' },
+          { word: 'いと',     pos: '副' },
+          { word: 'をかしう', pos: '形' },
+          { word: 'らうたげなり', pos: '形動' },
+        ]
+      },
+      {
+        text: 'その沢にかきつばたいとおもしろく咲きたり',
+        hint: null, // ヒント無し
+        answer: [
+          { word: 'その',     pos: '他' },
+          { word: '沢',       pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: 'かきつばた', pos: '名' },
+          { word: 'いと',     pos: '副' },
+          { word: 'おもしろく', pos: '形' },
+          { word: '咲き',     pos: '動' },
+          { word: 'たり',     pos: '助動' },
+        ]
+      },
+      {
+        text: 'みみはなかけうげながらぬけにけり',
+        hint: null, // ヒント無し・難問
+        answer: [
+          { word: 'みみ',     pos: '名' },
+          { word: 'は',       pos: '助' },
+          { word: 'な',       pos: '助動' },
+          { word: 'かけうげ', pos: '形動' },
+          { word: 'ながら',   pos: '助' },
+          { word: 'ぬけ',     pos: '動' },
+          { word: 'に',       pos: '助動' },
+          { word: 'けり',     pos: '助動' },
+        ]
+      },
+    ]
+  },
+
+  // その５
+  {
+    name: 'その５',
+    questions: [
+      {
+        text: '親のあはすれども聞かでなむありける',
+        hint: '動３・助動１・助４・名１',
+        answer: [
+          { word: '親',       pos: '名' },
+          { word: 'の',       pos: '助' },
+          { word: 'あはすれ', pos: '動' },
+          { word: 'ども',     pos: '助' },
+          { word: '聞か',     pos: '動' },
+          { word: 'で',       pos: '助' },
+          { word: 'なむ',     pos: '助' },
+          { word: 'あり',     pos: '動' },
+          { word: 'ける',     pos: '助動' },
+        ]
+      },
+      {
+        text: '鬼はや一口に食ひてけり',
+        hint: '動１・助動２・助１・副１・名２',
+        answer: [
+          { word: '鬼',       pos: '名' },
+          { word: 'はや',     pos: '副' },
+          { word: '一口',     pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: '食ひ',     pos: '動' },
+          { word: 'て',       pos: '助動' },
+          { word: 'けり',     pos: '助動' },
+        ]
+      },
+      {
+        text: '京に思ふ人なきにしもあらず',
+        hint: '動２・形１・助動３・助２・名２',
+        answer: [
+          { word: '京',       pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: '思ふ',     pos: '動' },
+          { word: '人',       pos: '名' },
+          { word: 'なき',     pos: '形' },
+          { word: 'に',       pos: '助動' },
+          { word: 'し',       pos: '助動' },
+          { word: 'も',       pos: '助' },
+          { word: 'あら',     pos: '動' },
+          { word: 'ず',       pos: '助動' },
+        ]
+      },
+      {
+        text: '白玉か何ぞと人の問ひし時露と答へて消えなましものを',
+        hint: null,
+        answer: [
+          { word: '白玉',     pos: '名' },
+          { word: 'か',       pos: '助' },
+          { word: '何ぞ',     pos: '名' },
+          { word: 'と',       pos: '助' },
+          { word: '人',       pos: '名' },
+          { word: 'の',       pos: '助' },
+          { word: '問ひ',     pos: '動' },
+          { word: 'し',       pos: '助動' },
+          { word: '時',       pos: '名' },
+          { word: '露',       pos: '名' },
+          { word: 'と',       pos: '助' },
+          { word: '答へ',     pos: '動' },
+          { word: 'て',       pos: '助' },
+          { word: '消え',     pos: '動' },
+          { word: 'な',       pos: '助動' },
+          { word: 'まし',     pos: '助動' },
+          { word: 'もの',     pos: '名' },
+          { word: 'を',       pos: '助' },
+        ]
+      },
+      {
+        text: 'かみなるさわぎにえきかざりけり',
+        hint: null,
+        answer: [
+          { word: 'かみ',     pos: '名' },
+          { word: 'なる',     pos: '助動' },
+          { word: 'さわぎ',   pos: '名' },
+          { word: 'に',       pos: '助' },
+          { word: 'え',       pos: '副' },
+          { word: 'き',       pos: '動' },
+          { word: 'かざり',   pos: '動' },
+          { word: 'けり',     pos: '助動' },
+        ]
+      },
+    ]
+  },
+];
+
+const POS_OPTIONS = ['名', '動', '形', '形動', '助', '助動', '副', '他'];
+const POS_LABELS = {
+  '動': '動詞', '形': '形容詞', '形動': '形容動詞',
+  '助': '助詞', '助動': '助動詞', '副': '副詞',
+  '名': '名詞', '他': 'その他'
+};
+
+// =====================================================
+//  アプリ状態
+// =====================================================
+let currentSec = 0;
+let currentQ   = 0;
+let selStart   = null;   // クリック開始文字インデックス
+let userWords  = [];     // { start, end, text, pos }[]
+let checkedDone = false;
+
+// =====================================================
+//  初期化
+// =====================================================
+document.querySelectorAll('.sec-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentSec = +btn.dataset.sec;
+    currentQ   = 0;
+    document.querySelectorAll('.sec-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderQuestionNav();
+    loadQuestion();
+  });
+});
+
+function renderQuestionNav() {
+  const nav = document.getElementById('question-nav');
+  nav.innerHTML = '';
+  SECTIONS[currentSec].questions.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-btn' + (i === currentQ ? ' active' : '');
+    b.dataset.q = i;
+    b.textContent = ['①','②','③','④','⑤'][i];
+    b.addEventListener('click', () => {
+      currentQ = i;
+      document.querySelectorAll('.q-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      loadQuestion();
+    });
+    nav.appendChild(b);
+  });
+}
+
+function loadQuestion() {
+  selStart    = null;
+  userWords   = [];
+  checkedDone = false;
+  document.getElementById('result-panel').style.display = 'none';
+
+  const q = SECTIONS[currentSec].questions[currentQ];
+  document.getElementById('q-label').textContent =
+    SECTIONS[currentSec].name + '　' + ['①','②','③','④','⑤'][currentQ];
+
+  renderText();
+  renderWordList();
+  updateGuide();
+  updateHintDisplay();
+}
+
+// =====================================================
+//  テキスト描画
+// =====================================================
+function renderText() {
+  const q    = SECTIONS[currentSec].questions[currentQ];
+  const text = q.text;
+  const area = document.getElementById('text-area');
+  area.innerHTML = '';
+
+  // どの文字がすでに単語に含まれているかマップ
+  const usedChars = new Set();
+  userWords.forEach(w => {
+    for (let i = w.start; i <= w.end; i++) usedChars.add(i);
+  });
+
+  for (let i = 0; i < text.length; i++) {
+    const span = document.createElement('span');
+    span.className = 'char-span';
+    span.dataset.idx = i;
+    span.textContent = text[i];
+
+    if (usedChars.has(i)) {
+      span.classList.add('in-word');
+      span.style.pointerEvents = 'none';
+      span.style.color = '#888';
+    } else {
+      span.addEventListener('click', onCharClick);
+    }
+
+    area.appendChild(span);
+
+    // 単語の切れ目にマーカーを挿入
+    const wordEnd = userWords.find(w => w.end === i);
+    if (wordEnd) {
+      const marker = document.createElement('span');
+      marker.className = 'word-end-marker';
+      area.appendChild(marker);
+    }
+  }
+}
+
+// =====================================================
+//  文字クリック処理
+// =====================================================
+function onCharClick(e) {
+  const idx = +e.currentTarget.dataset.idx;
+
+  if (selStart === null) {
+    // STEP1: 開始文字を選択
+    selStart = idx;
+    highlightSelection();
+    updateGuide();
+  } else {
+    // STEP2: 終了文字を選択 → 単語確定
+    const start = Math.min(selStart, idx);
+    const end   = Math.max(selStart, idx);
+    const q     = SECTIONS[currentSec].questions[currentQ];
+
+    // 重複チェック
+    const usedChars = new Set();
+    userWords.forEach(w => { for (let i = w.start; i <= w.end; i++) usedChars.add(i); });
+    let conflict = false;
+    for (let i = start; i <= end; i++) { if (usedChars.has(i)) { conflict = true; break; } }
+
+    if (conflict) {
+      alert('すでに使われている文字が含まれています。');
+      selStart = null;
+      renderText();
+      updateGuide();
+      return;
+    }
+
+    userWords.push({ start, end, text: q.text.slice(start, end + 1), pos: '' });
+    // start順に並び替え
+    userWords.sort((a, b) => a.start - b.start);
+    selStart = null;
+    checkedDone = false;
+    document.getElementById('result-panel').style.display = 'none';
+    renderText();
+    renderWordList();
+    updateGuide();
+  }
+}
+
+function highlightSelection() {
+  document.querySelectorAll('.char-span').forEach(span => {
+    span.classList.remove('selecting-start', 'in-selection');
+    if (+span.dataset.idx === selStart) span.classList.add('selecting-start');
+  });
+}
+
+function updateGuide() {
+  const guide = document.getElementById('step-guide');
+  if (selStart === null) {
+    guide.innerHTML = '<span>STEP 1</span>　単語の最初の文字をクリックしてください';
+  } else {
+    const q = SECTIONS[currentSec].questions[currentQ];
+    guide.innerHTML = '<span>STEP 2</span>　「' + q.text[selStart] + '」から始まる単語の最後の文字をクリックしてください';
+  }
+}
+
+// =====================================================
+//  ヒント（残り品詞カウント）表示
+// =====================================================
+function parseHint(hintStr) {
+  const map = {};
+  hintStr.split('・').forEach(part => {
+    const m = part.match(/^(.+?)([０-９0-9]+)$/);
+    if (m) {
+      const pos   = m[1];
+      const count = parseInt(m[2].replace(/[０-９]/g, c =>
+        String.fromCharCode(c.charCodeAt(0) - 0xFEE0)));
+      map[pos] = count;
+    }
+  });
+  return map;
+}
+
+function updateHintDisplay() {
+  const q      = SECTIONS[currentSec].questions[currentQ];
+  const hintEl = document.getElementById('q-hint');
+
+  if (!q.hint) {
+    hintEl.textContent = 'ヒント無し' + (currentQ >= 3 ? '（難問）' : '');
+    return;
+  }
+
+  const totalMap = parseHint(q.hint);
+
+  // 選択済みの品詞をカウント
+  const selectedMap = {};
+  userWords.forEach(w => {
+    if (w.pos) selectedMap[w.pos] = (selectedMap[w.pos] || 0) + 1;
+  });
+
+  // 残り数を計算（0以下は非表示）
+  const parts = Object.keys(totalMap)
+    .map(pos => ({ pos, rem: totalMap[pos] - (selectedMap[pos] || 0) }))
+    .filter(x => x.rem > 0)
+    .map(x => x.pos + x.rem);
+
+  hintEl.textContent = parts.length > 0 ? parts.join('・') : '完成！';
+}
+
+// =====================================================
+//  単語リスト描画
+// =====================================================
+function renderWordList() {
+  const list = document.getElementById('word-list');
+  list.innerHTML = '';
+
+  userWords.forEach((w, i) => {
+    const item = document.createElement('div');
+    item.className = 'word-item';
+    item.dataset.idx = i;
+
+    const wordSpan = document.createElement('span');
+    wordSpan.className = 'word-text';
+    wordSpan.textContent = w.text;
+
+    const sel = document.createElement('select');
+    sel.className = 'pos-select';
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.textContent = '品詞を選ぶ';
+    sel.appendChild(empty);
+    POS_OPTIONS.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = POS_LABELS[p];
+      if (w.pos === p) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', () => {
+      userWords[i].pos = sel.value;
+      checkedDone = false;
+      document.getElementById('result-panel').style.display = 'none';
+      updateHintDisplay();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'del-btn';
+    delBtn.textContent = '削除';
+    delBtn.addEventListener('click', () => {
+      userWords.splice(i, 1);
+      checkedDone = false;
+      document.getElementById('result-panel').style.display = 'none';
+      renderText();
+      renderWordList();
+      updateHintDisplay();
+    });
+
+    item.appendChild(wordSpan);
+    item.appendChild(sel);
+    item.appendChild(delBtn);
+    list.appendChild(item);
+  });
+}
+
+// =====================================================
+//  答え合わせ
+// =====================================================
+document.getElementById('check-btn').addEventListener('click', () => {
+  const q = SECTIONS[currentSec].questions[currentQ];
+  const ans = q.answer;
+
+  // 全単語に品詞が選ばれているか確認
+  if (userWords.some(w => !w.pos)) {
+    alert('品詞が選ばれていない単語があります。');
+    return;
+  }
+  if (userWords.length === 0) {
+    alert('まず単語を分けてください。');
+    return;
+  }
+
+  checkedDone = true;
+
+  // 単語リストのアイテムに正誤マーク
+  const items = document.querySelectorAll('.word-item');
+  items.forEach((item, i) => {
+    const uw = userWords[i];
+    // 対応する正解を探す（テキストが一致するもの）
+    const correctEntry = ans.find(a => a.word === uw.text);
+    item.classList.remove('correct', 'wrong');
+    if (correctEntry && correctEntry.pos === uw.pos) {
+      item.classList.add('correct');
+    } else {
+      item.classList.add('wrong');
+    }
+  });
+
+  // 結果パネル
+  showResultPanel(ans);
+});
+
+function showResultPanel(ans) {
+  const panel = document.getElementById('result-panel');
+  panel.style.display = 'block';
+
+  // スコア計算（単語テキストと品詞の両方が一致したもの）
+  let correct = 0;
+  userWords.forEach(uw => {
+    const found = ans.find(a => a.word === uw.text && a.pos === uw.pos);
+    if (found) correct++;
+  });
+
+  panel.innerHTML = `<h3>📋 答え合わせ結果　${correct} / ${ans.length} 正解</h3>`;
+
+  const table = document.createElement('table');
+  table.className = 'answer-table';
+  table.innerHTML = `<tr>
+    <th>単語（正解）</th><th>品詞（正解）</th>
+    <th>あなたの単語</th><th>あなたの品詞</th><th>判定</th>
+  </tr>`;
+
+  ans.forEach((a, i) => {
+    const uw = userWords[i] || {};
+    const wordMatch = uw.text === a.word;
+    const posMatch  = uw.pos  === a.pos;
+    const allMatch  = wordMatch && posMatch;
+    const tr = document.createElement('tr');
+    tr.className = allMatch ? 'correct-row' : 'wrong-row';
+    tr.innerHTML = `
+      <td>${a.word}</td>
+      <td>${a.pos}（${POS_LABELS[a.pos]}）</td>
+      <td>${uw.text || '―'}</td>
+      <td>${uw.pos ? uw.pos + '（' + POS_LABELS[uw.pos] + '）' : '―'}</td>
+      <td class="${allMatch ? 'badge-correct' : 'badge-wrong'}">${allMatch ? '○' : '✕'}</td>
+    `;
+    table.appendChild(tr);
+  });
+
+  panel.appendChild(table);
+}
+
+// =====================================================
+//  答えを見る
+// =====================================================
+document.getElementById('show-answer-btn').addEventListener('click', () => {
+  const q = SECTIONS[currentSec].questions[currentQ];
+  showResultPanel(q.answer);
+  document.getElementById('result-panel').style.display = 'block';
+});
+
+// =====================================================
+//  リセット
+// =====================================================
+document.getElementById('reset-btn').addEventListener('click', () => {
+  loadQuestion();
+});
+
+// =====================================================
+//  起動
+// =====================================================
+renderQuestionNav();
+loadQuestion();
+</script>
+</body>
+</html>
